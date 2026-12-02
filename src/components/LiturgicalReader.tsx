@@ -1394,9 +1394,9 @@ function renderLine(
   const isStandaloneSpeakerTag = /^(?:\*?(?:The\s+)?(?:Minister|Priest|Bishop|Dean|Reader|Officiant|Deacon|Question|Answer|Catechist|Response|Resp|People|The People|Congregation|[℣℟VR])(?:\*?[.:]\*?|\*|\.\*|\*\.|\.)?)$/i.test(trimmed);
   if (isStandaloneSpeakerTag) {
     const speakerTag = cleanSpeakerTag(trimmed);
-    const isSymbol = /^(?:Answer|Response|Resp|[℟R℣V])[.:]?$/i.test(speakerTag);
+    const isSymbol = /^[℟℣]\.?$/.test(speakerTag);
     return (
-      <div className={`liturgical-rubric-block text-[#991B1B] dark:text-[#E86558] ${isSymbol ? 'font-bold font-serif not-italic' : 'italic'} leading-relaxed`}>
+      <div className={`liturgical-rubric-block text-[#991B1B] dark:text-[#E86558] ${isSymbol ? 'font-normal font-serif not-italic' : 'italic font-normal'} leading-relaxed`}>
         {speakerTag}
       </div>
     );
@@ -1407,14 +1407,14 @@ function renderLine(
   if (jointSpeakerMatch) {
     return (
       <div className="text-[#1C1917] dark:text-[#EDE7DD] font-normal leading-relaxed">
-        <span className="text-[#991B1B] dark:text-[#E86558] italic mr-2 select-none">{cleanSpeakerTag(jointSpeakerMatch[1])}</span>
+        <span className="text-[#991B1B] dark:text-[#E86558] italic font-normal mr-2 select-none">{cleanSpeakerTag(jointSpeakerMatch[1])}</span>
         {renderLineContent(jointSpeakerMatch[2], false, false, isServiceDoc)}
       </div>
     );
   }
 
   // Check if line has an explicit response speaker tag like `*Answer.* ...`, `*℟.* ...`, `℟. ...`, `*Answer*. ...`, `*Response.* ...`
-  // The response symbol is strictly rendered in liturgical rubric red
+  // Word rubrics (Answer., Response., People.) match Priest./Minister. in regular italic rubric red; ℟. matches ℣. in bold upright rubric red
   const speakerPrefixMatch = trimmed.match(/^(\*?(?:The\s+)?(?:Answer|Response|Resp|People|The People|Congregation|[℟R])(?:\*?[.:]\*?|\*|\.\*|\*\.|\.)?)\s+([\s\S]+)$/i);
   if (speakerPrefixMatch) {
     const speakerTag = cleanSpeakerTag(speakerPrefixMatch[1]);
@@ -1422,11 +1422,13 @@ function renderLine(
     const content = rawContent.replace(/^[.:]\s*/, '');
     const isAns = /^(?:Answer|Response|Resp|[℟R])\b/i.test(speakerTag);
     const ansIsCatechism = isCatechismAnswer || (isAns && (isCatechismDoc || !isCongregationalResponse(content)));
+    const isResponseSign = speakerTag === '℟.';
+    const speakerStyle = isResponseSign ? 'font-normal font-serif not-italic' : 'italic font-normal';
 
     if (ansIsCatechism) {
       return (
         <div className="pl-6 sm:pl-8 text-[#1C1917] dark:text-[#EDE7DD] font-normal not-italic leading-relaxed">
-          <span className="text-[#991B1B] dark:text-[#E86558] font-bold font-serif not-italic mr-2 select-none">{speakerTag}</span>
+          <span className={`text-[#991B1B] dark:text-[#E86558] ${speakerStyle} mr-2 select-none`}>{speakerTag}</span>
           {renderLineContent(content, false, false, isServiceDoc)}
         </div>
       );
@@ -1434,7 +1436,7 @@ function renderLine(
 
     return (
       <div className="pl-6 sm:pl-8 text-[#1C1917] dark:text-[#EDE7DD] italic font-normal leading-relaxed">
-        <span className="text-[#991B1B] dark:text-[#E86558] font-bold font-serif not-italic mr-2 select-none">{speakerTag}</span>
+        <span className={`text-[#991B1B] dark:text-[#E86558] ${speakerStyle} mr-2 select-none`}>{speakerTag}</span>
         {renderLineContent(content, true, false, isServiceDoc)}
       </div>
     );
@@ -1449,7 +1451,7 @@ function renderLine(
     const isVersicleSign = speakerTag === '℣.';
     return (
       <div className="text-[#1C1917] dark:text-[#EDE7DD] font-normal leading-relaxed">
-        <span className={`text-[#991B1B] dark:text-[#E86558] ${isVersicleSign ? 'font-bold font-serif not-italic' : 'italic'} mr-2 select-none`}>
+        <span className={`text-[#991B1B] dark:text-[#E86558] ${isVersicleSign ? 'font-normal font-serif not-italic' : 'italic font-normal'} mr-2 select-none`}>
           {speakerTag}
         </span>
         {renderLineContent(content, false, false, isServiceDoc)}
@@ -1583,7 +1585,7 @@ function renderInlineWithSymbols(text: string, keyPrefix: number | string): Reac
           return (
             <span
               key={idx}
-              className="text-[#991B1B] dark:text-[#E86558] font-bold font-serif not-italic select-none mr-1.5"
+              className="text-[#991B1B] dark:text-[#E86558] font-normal font-serif not-italic select-none mr-1.5"
             >
               {p}
             </span>
@@ -1655,13 +1657,13 @@ function renderInlineMarkdown(
       } else if (isSpeakerTag || isRubric) {
         // Speaker labels, response/versicle symbols, and true rubrics render in vermilion rubric color
         const cleanRubricText = rawItalicText.replace(/^[¶\u00b6]\s*/, '');
-        const isResponseOrVersicle = /^(?:Answer|Response|Resp|[℟R℣V])[.:]?$/i.test(cleanRubricText.trim());
+        const isLiturgicalSymbol = /^[℟R℣V]\.?$/.test(cleanRubricText.trim());
         const manualActTitle = MANUAL_ACT_TITLES[cleanRubricText.trim().toLowerCase()];
         parts.push(
           <span
             key={key++}
             className={`text-[#991B1B] dark:text-[#E86558] ${
-              isResponseOrVersicle ? 'font-bold font-serif not-italic' : 'italic'
+              isLiturgicalSymbol ? 'font-normal font-serif not-italic' : 'italic font-normal'
             } ${
               manualActTitle
                 ? 'font-semibold cursor-help underline decoration-dotted decoration-[#991B1B]/50 dark:decoration-[#E86558]/50 px-0.5'

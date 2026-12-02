@@ -243,10 +243,11 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
         <div className="my-4 space-y-2 pl-2">
           {block.dialogue?.map((line, dIdx) => {
             const isResponse = /^(?:Answer|Response|Resp|People|The People|Congregation|[℟R])\b/i.test(line.speaker);
+            const isSymbol = /^[℟R℣V]\.?$/.test(line.speaker.trim());
             return (
               <div key={dIdx} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-                <span className={`shrink-0 w-24 text-xs font-serif font-bold tracking-wider ${
-                  isResponse ? 'text-[#991B1B] dark:text-[#E86558]' : 'text-[#991B1B] dark:text-[#E86558] italic'
+                <span className={`shrink-0 w-24 text-xs font-serif tracking-wider text-[#991B1B] dark:text-[#E86558] ${
+                  isSymbol ? 'font-normal not-italic' : 'italic font-normal'
                 }`}>
                   {line.speaker}
                 </span>
@@ -331,7 +332,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
       return (
         <div className="my-4 p-4 rounded-md bg-[#F3EFE6] dark:bg-[#1E1C19] border border-[#D8CEBC] dark:border-[#38352F]">
           <div className="mb-2">
-            <span className="text-xs font-serif font-bold uppercase tracking-wider text-[#991B1B] dark:text-[#E86558] mr-2">
+            <span className="text-xs font-serif italic font-normal tracking-wider text-[#991B1B] dark:text-[#E86558] mr-2">
               Question.
             </span>
             <span className="font-serif italic font-medium text-[#1C1917] dark:text-[#EDE7DD]">
@@ -339,7 +340,7 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({
             </span>
           </div>
           <div>
-            <span className="text-xs font-serif font-bold uppercase tracking-wider text-[#991B1B] dark:text-[#E86558] mr-2">
+            <span className="text-xs font-serif italic font-normal tracking-wider text-[#991B1B] dark:text-[#E86558] mr-2">
               Answer.
             </span>
             <span className="font-serif text-[#1C1917] dark:text-[#EDE7DD] whitespace-pre-line">
